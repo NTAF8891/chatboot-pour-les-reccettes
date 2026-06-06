@@ -55,6 +55,8 @@ Le projet suit une approche simple de type RAG :
 5. classement des recettes ;
 6. generation d'une reponse de chatbot controlee par les donnees retrouvees.
 
+Une option `RETRIEVAL_METHOD=embeddings` permet aussi d'utiliser un modele pre-entraine Sentence-BERT (`sentence-transformers/all-MiniLM-L6-v2`) pour comparer les recettes et la requete utilisateur dans un espace semantique.
+
 Le score final combine :
 
 - une similarite TF-IDF ;
@@ -110,6 +112,12 @@ RETRIEVAL_METHOD=tfidf
 TOP_K=5
 USE_LOCAL_LLM=false
 LOCAL_LLM_MODEL=google/flan-t5-small
+```
+
+Pour tester le modele pre-entraine d'embeddings :
+
+```text
+RETRIEVAL_METHOD=embeddings
 ```
 
 ## Preprocessing

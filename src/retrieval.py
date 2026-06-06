@@ -11,7 +11,7 @@ import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from src.config import PROCESSED_DATA_PATH
+from src.config import PROCESSED_DATA_PATH, RETRIEVAL_METHOD
 from src.preprocessing import normalize_ingredients, parse_list
 
 
@@ -114,16 +114,30 @@ def ingredient_matches(user_items: list[str], recipe_items: list[str]) -> tuple[
 class RecipeRecommender:
     """Recommande les recettes les plus proches des ingredients utilisateur."""
 
-    def __init__(self, data_path: Path = PROCESSED_DATA_PATH):
+    def __init__(self, data_path: Path = PROCESSED_DATA_PATH, method: str = RETRIEVAL_METHOD):
         self.data_path = data_path
+        self.method = method
         self.df = pd.read_csv(data_path)
         self.df["clean_ingredients_list"] = self.df["clean_ingredients"].apply(_read_json_list)
         self.df["ingredients_list"] = self.df["ingredients_list"].apply(_read_json_list)
         self.df["directions_list"] = self.df["directions_list"].apply(_read_json_list)
 
-        # TF-IDF est rapide, explicable, et constitue une baseline solide.
-        self.vectorizer = TfidfVectorizer(ngram_range=(1, 2), min_df=1)
-        self.recipe_vectors = self.vectorizer.fit_transform(self.df["recipe_text"].fillna(""))
+        if self.method == "embeddings":
+            # Mode pre-entraine : Sentence-BERT transforme recettes et requetes en vecteurs semantiques.
+            from sentence_transformers import SentenceTransformer
+
+            self.encoder = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+            self.recipe_vectors = self.encoder.encode(
+                self.df["recipe_text"].fillna("").tolist(),
+                normalize_embeddings=True,
+                show_progress_bar=True,
+            )
+            self.vectorizer = None
+        else:
+            # TF-IDF est rapide, explicable, et constitue une baseline solide.
+            self.vectorizer = TfidfVectorizer(ngram_range=(1, 2), min_df=1)
+            self.recipe_vectors = self.vectorizer.fit_transform(self.df["recipe_text"].fillna(""))
+            self.encoder = None
 
     def recommend(self, user_ingredients: str | list[str], top_k: int = 5) -> list[RecipeResult]:
         """Retourne les recettes les plus pertinentes pour les ingredients donnes."""
@@ -137,11 +151,15 @@ class RecipeRecommender:
             return []
 
         query_text = " ".join(clean_items)
-        query_vector = self.vectorizer.transform([query_text])
-        semantic_scores = cosine_similarity(query_vector, self.recipe_vectors).ravel()
+
+        if self.method == "embeddings":
+            query_vector = self.encoder.encode([query_text], normalize_embeddings=True)
+            semantic_scores = np.matmul(self.recipe_vectors, query_vector[0])
+        else:
+            query_vector = self.vectorizer.transform([query_text])
+            semantic_scores = cosine_similarity(query_vector, self.recipe_vectors).ravel()
 
         # Score hybride : similarite texte + couverture des ingredients.
-        user_set = set(clean_items)
         overlap_scores = []
         matched_values = []
         missing_values = []
