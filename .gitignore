@@ -1,0 +1,18 @@
+# Environnement local
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Donnees volumineuses ou regenerables
+archive.zip
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Sorties locales
+.streamlit/
+*.log
+.ipynb_checkpoints/
