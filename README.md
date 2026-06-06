@@ -160,6 +160,12 @@ notebooks/01_evaluation_recipes.ipynb
 
 Il permet de tester plusieurs listes d'ingredients, afficher les recettes recommandees, calculer les indicateurs et generer des graphiques.
 
+Une interpretation redigee des resultats est disponible dans :
+
+```text
+reports/interpretation_resultats.md
+```
+
 Metriques utilisees :
 
 - `ingredient_coverage` : proportion d'ingredients de la recette deja disponibles ;
