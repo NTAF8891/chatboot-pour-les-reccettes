@@ -165,6 +165,7 @@ Metriques utilisees :
 - `ingredient_coverage` : proportion d'ingredients de la recette deja disponibles ;
 - `missing_ingredients` : nombre d'ingredients manquants ;
 - `score` : score hybride utilise pour classer les recettes.
+- `Precision@k`, `Hit@k`, `MRR` et `NDCG@k` dans le notebook d'evaluation, apres transformation des resultats en recettes pertinentes ou non selon un seuil de couverture.
 
 ## Resultats attendus
 
