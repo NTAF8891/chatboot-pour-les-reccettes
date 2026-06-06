@@ -66,19 +66,21 @@ Le score final combine :
 
 ```text
 .
-├── app.py
-├── data/
-│   ├── raw/
-│   └── processed/
-├── src/
-│   ├── chatbot.py
-│   ├── config.py
-│   ├── evaluation.py
-│   ├── preprocessing.py
-│   └── retrieval.py
-├── .env.example
-├── requirements.txt
-└── README.md
+|-- app.py
+|-- data/
+|   |-- raw/
+|   `-- processed/
+|-- notebooks/
+|   `-- 01_evaluation_recipes.ipynb
+|-- src/
+|   |-- chatbot.py
+|   |-- config.py
+|   |-- evaluation.py
+|   |-- preprocessing.py
+|   `-- retrieval.py
+|-- .env.example
+|-- requirements.txt
+`-- README.md
 ```
 
 ## Installation
@@ -149,6 +151,14 @@ Lancer :
 ```bash
 python -m src.evaluation
 ```
+
+Un notebook d'analyse est aussi disponible :
+
+```text
+notebooks/01_evaluation_recipes.ipynb
+```
+
+Il permet de tester plusieurs listes d'ingredients, afficher les recettes recommandees, calculer les indicateurs et generer des graphiques.
 
 Metriques utilisees :
 
